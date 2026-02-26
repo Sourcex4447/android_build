@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Platform Comparison Dashboard</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131820;
+    --surface2: #1a2030;
+    --border: #1e2a3a;
+    --text: #e0e6f0;
+    --text-dim: #7a8ba8;
+    --accent: #3b82f6;
+    --accent-glow: rgba(59, 130, 246, 0.15);
+    --green: #22c55e;
+    --green-dim: rgba(34, 197, 94, 0.12);
+    --yellow: #eab308;
+    --yellow-dim: rgba(234, 179, 8, 0.12);
+    --red: #ef4444;
+    --red-dim: rgba(239, 68, 68, 0.10);
+    --orange: #f97316;
+    --purple: #a855f7;
+    --cyan: #06b6d4;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #0f1520 0%, var(--bg) 100%);
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .header p {
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+
+  /* Priority Tags */
+  .priorities {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .priority-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .priority-tag.equities { background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
+  .priority-tag.charts { background: rgba(6,182,212,0.15); color: #22d3ee; border: 1px solid rgba(6,182,212,0.3); }
+  .priority-tag.altcoins { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+  .priority-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .priority-tag.equities .priority-dot { background: #a855f7; }
+  .priority-tag.charts .priority-dot { background: #06b6d4; }
+  .priority-tag.altcoins .priority-dot { background: #f97316; }
+
+  .container { padding: 28px 40px 60px; max-width: 1400px; margin: 0 auto; }
+
+  /* Filter Tabs */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Recommendation Banner */
+  .reco-banner {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(168,85,247,0.08) 100%);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .reco-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .reco-banner h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .reco-banner p { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .reco-combo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(59,130,246,0.12);
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 13px;
+  }
+
+  /* Scores Section */
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title span { color: var(--text-dim); font-weight: 400; font-size: 13px; }
+
+  /* Platform Cards Grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .platform-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .platform-card:hover { border-color: rgba(59,130,246,0.3); transform: translateY(-1px); }
+  .platform-card.top-pick { border-color: rgba(59,130,246,0.4); }
+  .platform-card.top-pick::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .card-name {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .card-type {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .overall-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .score-circle {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .score-circle.high { background: var(--green-dim); color: var(--green); border: 2px solid rgba(34,197,94,0.3); }
+  .score-circle.mid { background: var(--yellow-dim); color: var(--yellow); border: 2px solid rgba(234,179,8,0.3); }
+  .score-circle.low { background: var(--red-dim); color: var(--red); border: 2px solid rgba(239,68,68,0.3); }
+  .score-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Score Bars */
+  .score-bars { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .score-category {
+    font-size: 12px;
+    color: var(--text-dim);
+    width: 90px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .bar-fill.equities { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+  .bar-fill.charts { background: linear-gradient(90deg, #0891b2, #06b6d4); }
+  .bar-fill.altcoins { background: linear-gradient(90deg, #ea580c, #f97316); }
+  .score-val {
+    font-size: 12px;
+    font-weight: 600;
+    width: 32px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* Feature Tags */
+  .feature-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .ftag {
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid;
+  }
+  .ftag.yes { background: var(--green-dim); color: var(--green); border-color: rgba(34,197,94,0.2); }
+  .ftag.partial { background: var(--yellow-dim); color: var(--yellow); border-color: rgba(234,179,8,0.2); }
+  .ftag.no { background: var(--red-dim); color: var(--red); border-color: rgba(239,68,68,0.2); }
+
+  /* Card Footer */
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .price-tag {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .price-tag .free { color: var(--green); }
+  .price-tag .paid { color: var(--yellow); }
+  .visit-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .visit-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Comparison Table */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 36px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead { background: var(--surface2); }
+  th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(59,130,246,0.03); }
+  .cell-yes { color: var(--green); font-weight: 600; }
+  .cell-partial { color: var(--yellow); font-weight: 600; }
+  .cell-no { color: var(--red); font-weight: 500; }
+  .highlight-row td { background: var(--accent-glow); }
+  .platform-col { font-weight: 600; white-space: nowrap; }
+
+  /* Verdict Section */
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .verdict-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .verdict-card h4 {
+    font-size: 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .verdict-card p { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .verdict-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Radar / Fit Summary */
+  .fit-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 36px;
+  }
+  .fit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 16px;
+  }
+  .fit-col h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fit-col .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .fit-col.equities .dot { background: var(--purple); }
+  .fit-col.charts .dot { background: var(--cyan); }
+  .fit-col.altcoins .dot { background: var(--orange); }
+  .fit-rank {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .fit-rank:last-child { border-bottom: none; }
+  .fit-pos {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .fit-pos.gold { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .fit-name { flex: 1; }
+  .fit-score { font-weight: 600; }
+
+  /* Footer */
+  .dashboard-footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-dim);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 768px) {
+    .header, .container { padding-left: 20px; padding-right: 20px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .fit-grid { grid-template-columns: 1fr; }
+    .reco-banner { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Trading Platform Dashboard</h1>
+  <p>Scored against your priorities — find the right tools for your workflow</p>
+  <div class="priorities">
+    <div class="priority-tag equities"><div class="priority-dot"></div>Trade Equities</div>
+    <div class="priority-tag charts"><div class="priority-dot"></div>Analyse Charts</div>
+    <div class="priority-tag altcoins"><div class="priority-dot"></div>Altcoins</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Recommendation -->
+  <div class="reco-banner">
+    <div class="reco-icon">&#9889;</div>
+    <div>
+      <h3>Recommended Setup for Your Needs</h3>
+      <p>
+        No single platform covers all three priorities perfectly. The optimal stack is
+        <span class="reco-combo">TrendSpider</span> for equities trading + automated chart analysis, paired with
+        <span class="reco-combo">Kiyotaka.ai</span> for altcoin order flow and deep charting (free), or
+        <span class="reco-combo">MMT.gg</span> for pro-level crypto liquidity analytics ($29/mo).
+        If you also need altcoin execution, add <span class="reco-combo">Insilico Terminal</span> (free).
+      </p>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCards('all')">All Platforms</button>
+    <button class="filter-btn" onclick="filterCards('equities')">Equities</button>
+    <button class="filter-btn" onclick="filterCards('charts')">Chart Analysis</button>
+    <button class="filter-btn" onclick="filterCards('altcoins')">Altcoins</button>
+    <button class="filter-btn" onclick="filterCards('top')">Top Picks</button>
+  </div>
+
+  <!-- Platform Cards -->
+  <div class="section-title">Platform Scores <span>weighted for your priorities</span></div>
+  <div class="cards-grid" id="cardsGrid">
+
+    <!-- TrendSpider -->
+    <div class="platform-card top-pick" data-equities="10" data-charts="9" data-altcoins="4" data-tags="equities charts top">
+      <div class="card-header">
+        <div>
+          <div class="card-name">TrendSpider</div>
+          <div class="card-type">Technical Analysis & Automation</div>
+        </div>
+        <div class="overall-score">
+          <div class="score-circle high">8.2</div>
+          <div class="score-label">Overall</div>
+        </div>
+      </div>
+      <div class="score-bars">
+        <div class="score-row">
+          <div class="score-category">Equities</div>
+          <div class="bar-track"><div class="bar-fill equities" style="width:100%"></div></div>
+          <div class="score-val">10</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Charts</div>
+          <div class="bar-track"><div class="bar-fill charts" style="width:90%"></div></div>
+          <div class="score-val">9</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Altcoins</div>
+          <div class="bar-track"><div class="bar-fill altcoins" style="width:40%"></div></div>
+          <div class="score-val">4</div>
+        </div>
+      </div>
+      <div class="feature-tags">
+        <span class="ftag yes">Auto Trendlines</span>
+        <span class="ftag yes">Backtesting</span>
+        <span class="ftag yes">AI Sidekick</span>
+        <span class="ftag yes">US Stocks</span>
+        <span class="ftag yes">150+ Patterns</span>
+        <span class="ftag partial">Crypto (limited)</span>
+      </div>
+      <div class="card-footer">
+        <div class="price-tag"><span class="paid">From $82/mo</span></div>
+        <a href="https://trendspider.com" target="_blank" class="visit-btn">Visit Site &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Kiyotaka.ai -->
+    <div class="platform-card top-pick" data-equities="4" data-charts="9" data-altcoins="9" data-tags="charts altcoins top">
+      <div class="card-header">
+        <div>
+          <div class="card-name">Kiyotaka.ai</div>
+          <div class="card-type">Order Flow Analytics & Scripting</div>
+        </div>
+        <div class="overall-score">
+          <div class="score-circle high">7.8</div>
+          <div class="score-label">Overall</div>
+        </div>
+      </div>
+      <div class="score-bars">
+        <div class="score-row">
+          <div class="score-category">Equities</div>
+          <div class="bar-track"><div class="bar-fill equities" style="width:40%"></div></div>
+          <div class="score-val">4</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Charts</div>
+          <div class="bar-track"><div class="bar-fill charts" style="width:90%"></div></div>
+          <div class="score-val">9</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Altcoins</div>
+          <div class="bar-track"><div class="bar-fill altcoins" style="width:90%"></div></div>
+          <div class="score-val">9</div>
+        </div>
+      </div>
+      <div class="feature-tags">
+        <span class="ftag yes">1s Candles</span>
+        <span class="ftag yes">kScript</span>
+        <span class="ftag yes">Footprint Charts</span>
+        <span class="ftag yes">Liquidation Heatmaps</span>
+        <span class="ftag partial">US Equities (price only)</span>
+        <span class="ftag yes">Free</span>
+      </div>
+      <div class="card-footer">
+        <div class="price-tag"><span class="free">Free</span> <span style="color:var(--text-dim);font-size:11px">+ premium available</span></div>
+        <a href="https://kiyotaka.ai" target="_blank" class="visit-btn">Visit Site &rarr;</a>
+      </div>
+    </div>
+
+    <!-- MMT.gg -->
+    <div class="platform-card top-pick" data-equities="0" data-charts="8" data-altcoins="9" data-tags="charts altcoins top">
+      <div class="card-header">
+        <div>
+          <div class="card-name">MMT.gg</div>
+          <div class="card-type">Crypto Order Flow & Liquidity</div>
+        </div>
+        <div class="overall-score">
+          <div class="score-circle mid">6.3</div>
+          <div class="score-label">Overall</div>
+        </div>
+      </div>
+      <div class="score-bars">
+        <div class="score-row">
+          <div class="score-category">Equities</div>
+          <div class="bar-track"><div class="bar-fill equities" style="width:0%"></div></div>
+          <div class="score-val">0</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Charts</div>
+          <div class="bar-track"><div class="bar-fill charts" style="width:80%"></div></div>
+          <div class="score-val">8</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Altcoins</div>
+          <div class="bar-track"><div class="bar-fill altcoins" style="width:90%"></div></div>
+          <div class="score-val">9</div>
+        </div>
+      </div>
+      <div class="feature-tags">
+        <span class="ftag yes">Liquidity Heatmaps</span>
+        <span class="ftag yes">Footprint Charts</span>
+        <span class="ftag yes">CVD</span>
+        <span class="ftag yes">20+ Exchanges</span>
+        <span class="ftag no">No Equities</span>
+        <span class="ftag no">No Execution</span>
+      </div>
+      <div class="card-footer">
+        <div class="price-tag"><span class="free">Free tier</span> <span style="color:var(--text-dim);font-size:11px">| Pro $29/mo</span></div>
+        <a href="https://mmt.gg" target="_blank" class="visit-btn">Visit Site &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Insilico Terminal -->
+    <div class="platform-card" data-equities="0" data-charts="6" data-altcoins="8" data-tags="altcoins">
+      <div class="card-header">
+        <div>
+          <div class="card-name">Insilico Terminal</div>
+          <div class="card-type">Crypto Execution (GUI + CLI)</div>
+        </div>
+        <div class="overall-score">
+          <div class="score-circle mid">5.3</div>
+          <div class="score-label">Overall</div>
+        </div>
+      </div>
+      <div class="score-bars">
+        <div class="score-row">
+          <div class="score-category">Equities</div>
+          <div class="bar-track"><div class="bar-fill equities" style="width:0%"></div></div>
+          <div class="score-val">0</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Charts</div>
+          <div class="bar-track"><div class="bar-fill charts" style="width:60%"></div></div>
+          <div class="score-val">6</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Altcoins</div>
+          <div class="bar-track"><div class="bar-fill altcoins" style="width:80%"></div></div>
+          <div class="score-val">8</div>
+        </div>
+      </div>
+      <div class="feature-tags">
+        <span class="ftag yes">CLI + GUI</span>
+        <span class="ftag yes">TWAP / Limit Chase</span>
+        <span class="ftag yes">Multi-Exchange</span>
+        <span class="ftag yes">Free</span>
+        <span class="ftag no">No Equities</span>
+        <span class="ftag partial">Basic Charts</span>
+      </div>
+      <div class="card-footer">
+        <div class="price-tag"><span class="free">Free</span></div>
+        <a href="https://insilicoterminal.com" target="_blank" class="visit-btn">Visit Site &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Sandwich Trading -->
+    <div class="platform-card" data-equities="0" data-charts="4" data-altcoins="7" data-tags="altcoins">
+      <div class="card-header">
+        <div>
+          <div class="card-name">Sandwich Trading</div>
+          <div class="card-type">Institutional Crypto Execution</div>
+        </div>
+        <div class="overall-score">
+          <div class="score-circle mid">4.2</div>
+          <div class="score-label">Overall</div>
+        </div>
+      </div>
+      <div class="score-bars">
+        <div class="score-row">
+          <div class="score-category">Equities</div>
+          <div class="bar-track"><div class="bar-fill equities" style="width:0%"></div></div>
+          <div class="score-val">0</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Charts</div>
+          <div class="bar-track"><div class="bar-fill charts" style="width:40%"></div></div>
+          <div class="score-val">4</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Altcoins</div>
+          <div class="bar-track"><div class="bar-fill altcoins" style="width:70%"></div></div>
+          <div class="score-val">7</div>
+        </div>
+      </div>
+      <div class="feature-tags">
+        <span class="ftag yes">Algo Execution</span>
+        <span class="ftag yes">Iceberg / TWAP</span>
+        <span class="ftag yes">dYdX + CEX</span>
+        <span class="ftag no">No Equities</span>
+        <span class="ftag no">Windows Only</span>
+        <span class="ftag partial">Minimal Charts</span>
+      </div>
+      <div class="card-footer">
+        <div class="price-tag"><span class="paid">0.01% per order</span></div>
+        <a href="https://www.sandwichtrading.com" target="_blank" class="visit-btn">Visit Site &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Velo -->
+    <div class="platform-card" data-equities="0" data-charts="2" data-altcoins="5" data-tags="">
+      <div class="card-header">
+        <div>
+          <div class="card-name">Velo</div>
+          <div class="card-type">DeFi / PayFi Ecosystem</div>
+        </div>
+        <div class="overall-score">
+          <div class="score-circle low">2.8</div>
+          <div class="score-label">Overall</div>
+        </div>
+      </div>
+      <div class="score-bars">
+        <div class="score-row">
+          <div class="score-category">Equities</div>
+          <div class="bar-track"><div class="bar-fill equities" style="width:0%"></div></div>
+          <div class="score-val">0</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Charts</div>
+          <div class="bar-track"><div class="bar-fill charts" style="width:20%"></div></div>
+          <div class="score-val">2</div>
+        </div>
+        <div class="score-row">
+          <div class="score-category">Altcoins</div>
+          <div class="bar-track"><div class="bar-fill altcoins" style="width:50%"></div></div>
+          <div class="score-val">5</div>
+        </div>
+      </div>
+      <div class="feature-tags">
+        <span class="ftag partial">Copy Trading</span>
+        <span class="ftag partial">DEX Trading</span>
+        <span class="ftag yes">Stablecoins</span>
+        <span class="ftag no">No Equities</span>
+        <span class="ftag no">No Charting</span>
+        <span class="ftag partial">Still Building</span>
+      </div>
+      <div class="card-footer">
+        <div class="price-tag"><span class="free">Free</span> <span style="color:var(--text-dim);font-size:11px">gas fees only</span></div>
+        <a href="https://www.velo.org" target="_blank" class="visit-btn">Visit Site &rarr;</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Fit Rankings -->
+  <div class="fit-section">
+    <div class="section-title">Rankings by Priority</div>
+    <div class="fit-grid">
+      <div class="fit-col equities">
+        <h4><div class="dot"></div> Trade Equities</h4>
+        <div class="fit-rank"><div class="fit-pos gold">1</div><div class="fit-name">TrendSpider</div><div class="fit-score" style="color:var(--green)">10/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">2</div><div class="fit-name">Kiyotaka.ai</div><div class="fit-score" style="color:var(--yellow)">4/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">3</div><div class="fit-name">MMT.gg</div><div class="fit-score" style="color:var(--red)">0/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">3</div><div class="fit-name">Insilico Terminal</div><div class="fit-score" style="color:var(--red)">0/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">3</div><div class="fit-name">Sandwich Trading</div><div class="fit-score" style="color:var(--red)">0/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">3</div><div class="fit-name">Velo</div><div class="fit-score" style="color:var(--red)">0/10</div></div>
+      </div>
+      <div class="fit-col charts">
+        <h4><div class="dot"></div> Analyse Charts</h4>
+        <div class="fit-rank"><div class="fit-pos gold">1</div><div class="fit-name">TrendSpider</div><div class="fit-score" style="color:var(--green)">9/10</div></div>
+        <div class="fit-rank"><div class="fit-pos gold">1</div><div class="fit-name">Kiyotaka.ai</div><div class="fit-score" style="color:var(--green)">9/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">3</div><div class="fit-name">MMT.gg</div><div class="fit-score" style="color:var(--green)">8/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">4</div><div class="fit-name">Insilico Terminal</div><div class="fit-score" style="color:var(--yellow)">6/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">5</div><div class="fit-name">Sandwich Trading</div><div class="fit-score" style="color:var(--yellow)">4/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">6</div><div class="fit-name">Velo</div><div class="fit-score" style="color:var(--red)">2/10</div></div>
+      </div>
+      <div class="fit-col altcoins">
+        <h4><div class="dot"></div> Altcoins</h4>
+        <div class="fit-rank"><div class="fit-pos gold">1</div><div class="fit-name">Kiyotaka.ai</div><div class="fit-score" style="color:var(--green)">9/10</div></div>
+        <div class="fit-rank"><div class="fit-pos gold">1</div><div class="fit-name">MMT.gg</div><div class="fit-score" style="color:var(--green)">9/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">3</div><div class="fit-name">Insilico Terminal</div><div class="fit-score" style="color:var(--green)">8/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">4</div><div class="fit-name">Sandwich Trading</div><div class="fit-score" style="color:var(--green)">7/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">5</div><div class="fit-name">Velo</div><div class="fit-score" style="color:var(--yellow)">5/10</div></div>
+        <div class="fit-rank"><div class="fit-pos">6</div><div class="fit-name">TrendSpider</div><div class="fit-score" style="color:var(--yellow)">4/10</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Comparison Table -->
+  <div class="section-title">Feature-by-Feature Comparison</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>TrendSpider</th>
+          <th>Kiyotaka.ai</th>
+          <th>MMT.gg</th>
+          <th>Insilico</th>
+          <th>Sandwich</th>
+          <th>Velo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>US Equities</strong></td>
+          <td class="cell-yes">Full (real-time)</td>
+          <td class="cell-partial">Price only</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+        </tr>
+        <tr>
+          <td><strong>Crypto Spot</strong></td>
+          <td class="cell-yes">Yes</td>
+          <td class="cell-yes">Yes</td>
+          <td class="cell-yes">Yes</td>
+          <td class="cell-yes">Yes</td>
+          <td class="cell-yes">Yes</td>
+          <td class="cell-yes">Yes (DEX)</td>
+        </tr>
+        <tr>
+          <td><strong>Crypto Derivatives</strong></td>
+          <td class="cell-no">No</td>
+          <td class="cell-yes">Yes</td>
+          <td class="cell-yes">Yes (OI, Liq, Funding)</td>
+          <td class="cell-yes">Yes (execution)</td>
+          <td class="cell-yes">Yes (execution)</td>
+          <td class="cell-partial">Perp DEX</td>
+        </tr>
+        <tr>
+          <td><strong>Altcoin Coverage</strong></td>
+          <td class="cell-partial">Major coins only</td>
+          <td class="cell-yes">Broad (multi-exchange)</td>
+          <td class="cell-yes">Broad (20+ exchanges)</td>
+          <td class="cell-yes">Broad (7+ exchanges)</td>
+          <td class="cell-yes">Broad</td>
+          <td class="cell-partial">DEX listed</td>
+        </tr>
+        <tr>
+          <td><strong>Candlestick Charts</strong></td>
+          <td class="cell-yes">Advanced (150+ patterns)</td>
+          <td class="cell-yes">1-second candles</td>
+          <td class="cell-yes">Yes</td>
+          <td class="cell-yes">TradingView embed</td>
+          <td class="cell-partial">Basic</td>
+          <td class="cell-no">Minimal</td>
+        </tr>
+        <tr>
+          <td><strong>Order Flow / Footprint</strong></td>
+          <td class="cell-no">No</td>
+          <td class="cell-yes">Full suite (1s)</td>
+          <td class="cell-yes">Cluster + Profile</td>
+          <td class="cell-partial">Basic</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+        </tr>
+        <tr>
+          <td><strong>Heatmaps</strong></td>
+          <td class="cell-no">No</td>
+          <td class="cell-yes">OB + Liquidation</td>
+          <td class="cell-yes">Liquidity heatmap</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+        </tr>
+        <tr>
+          <td><strong>Auto Trendlines</strong></td>
+          <td class="cell-yes">Best-in-class</td>
+          <td class="cell-no">No (scriptable)</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+        </tr>
+        <tr>
+          <td><strong>Backtesting</strong></td>
+          <td class="cell-yes">No-code backtester</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+        </tr>
+        <tr>
+          <td><strong>Custom Scripting</strong></td>
+          <td class="cell-no">No</td>
+          <td class="cell-yes">kScript (powerful)</td>
+          <td class="cell-partial">Coming soon</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+        </tr>
+        <tr>
+          <td><strong>Trade Execution</strong></td>
+          <td class="cell-partial">Via SignalStack</td>
+          <td class="cell-partial">Prediction markets</td>
+          <td class="cell-no">Analytics only</td>
+          <td class="cell-yes">Direct (CLI+GUI)</td>
+          <td class="cell-yes">Direct (algos)</td>
+          <td class="cell-yes">DEX</td>
+        </tr>
+        <tr>
+          <td><strong>Execution Algos</strong></td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-yes">TWAP, Limit Chase</td>
+          <td class="cell-yes">7+ algos</td>
+          <td class="cell-no">No</td>
+        </tr>
+        <tr>
+          <td><strong>AI Features</strong></td>
+          <td class="cell-yes">Sidekick AI</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+        </tr>
+        <tr>
+          <td><strong>Mobile App</strong></td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-no">No</td>
+          <td class="cell-yes">Orbit Plus</td>
+        </tr>
+        <tr>
+          <td><strong>Cost</strong></td>
+          <td class="cell-partial">$82+/mo</td>
+          <td class="cell-yes">Free</td>
+          <td class="cell-yes">Free / $29 Pro</td>
+          <td class="cell-yes">Free</td>
+          <td class="cell-partial">0.01%/order</td>
+          <td class="cell-yes">Free</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Verdict Cards -->
+  <div class="section-title">Verdict by Goal</div>
+  <div class="verdict-grid">
+    <div class="verdict-card">
+      <h4><div class="verdict-icon" style="background:rgba(168,85,247,0.15);color:#c084fc;">&#9733;</div> Best for Equities</h4>
+      <p><strong>TrendSpider</strong> is the clear winner — and the only platform here with real-time US stock data, automated pattern detection, backtesting, and broker-connected execution. No other platform comes close for equities.</p>
+    </div>
+    <div class="verdict-card">
+      <h4><div class="verdict-icon" style="background:rgba(6,182,212,0.15);color:#22d3ee;">&#9733;</div> Best for Chart Analysis</h4>
+      <p><strong>TrendSpider</strong> leads for traditional TA (auto-trendlines, 150+ patterns, multi-timeframe). <strong>Kiyotaka.ai</strong> leads for order flow charting (1s footprints, heatmaps, kScript). <strong>MMT.gg</strong> is the best middle ground for crypto-focused chart analysis.</p>
+    </div>
+    <div class="verdict-card">
+      <h4><div class="verdict-icon" style="background:rgba(249,115,22,0.15);color:#fb923c;">&#9733;</div> Best for Altcoins</h4>
+      <p><strong>Kiyotaka.ai</strong> + <strong>MMT.gg</strong> for analytics across 20+ exchanges. <strong>Insilico Terminal</strong> for free execution. <strong>Sandwich</strong> if you need institutional-grade algo execution on altcoin pairs.</p>
+    </div>
+    <div class="verdict-card">
+      <h4><div class="verdict-icon" style="background:rgba(34,197,94,0.15);color:#22c55e;">$</div> Best Value</h4>
+      <p><strong>Kiyotaka.ai</strong> (free analytics + scripting) paired with <strong>Insilico Terminal</strong> (free execution) gives you a professional-grade altcoin workflow at zero cost. Add <strong>MMT.gg Pro</strong> ($29/mo) for the deepest liquidity insights.</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="dashboard-footer">
+  Trading Platform Comparison Dashboard &middot; February 2026 &middot; Scores are weighted for: Equities, Chart Analysis, Altcoins
+</div>
+
+<script>
+function filterCards(tag) {
+  const cards = document.querySelectorAll('.platform-card');
+  const btns = document.querySelectorAll('.filter-btn');
+
+  btns.forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  cards.forEach(card => {
+    if (tag === 'all') {
+      card.style.display = '';
+      return;
+    }
+    const tags = card.getAttribute('data-tags') || '';
+    card.style.display = tags.includes(tag) ? '' : 'none';
+  });
+}
+</script>
+
+</body>
+</html>
